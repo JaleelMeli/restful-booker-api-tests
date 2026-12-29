@@ -1,0 +1,51 @@
+[
+  {
+    "case": "Valid booking",
+    "totalprice": 150,
+    "checkin": "2026-01-01",
+    "checkout": "2026-01-05",
+    "expectedStatus": 200
+  },
+  {
+    "case": "BVA: price 0",
+    "totalprice": 0,
+    "checkin": "2026-01-01",
+    "checkout": "2026-01-05",
+    "expectedStatus": 200
+  },
+  {
+    "case": "BVA: price -1",
+    "totalprice": -1,
+    "checkin": "2026-01-01",
+    "checkout": "2026-01-05",
+    "expectedStatus": 400
+  },
+  {
+    "case": "EP: price as text",
+    "totalprice": "\"abc\"",
+    "checkin": "2026-01-01",
+    "checkout": "2026-01-05",
+    "expectedStatus": 400
+  },
+  {
+    "case": "EP: malformed JSON",
+    "totalprice": "abc",
+    "checkin": "2026-01-01",
+    "checkout": "2026-01-05",
+    "expectedStatus": 400
+  },
+  {
+    "case": "BVA: same-day checkout",
+    "totalprice": 150,
+    "checkin": "2026-01-01",
+    "checkout": "2026-01-01",
+    "expectedStatus": 200
+  },
+  {
+    "case": "BVA: checkout day before",
+    "totalprice": 150,
+    "checkin": "2026-01-02",
+    "checkout": "2026-01-01",
+    "expectedStatus": 400
+  }
+]
