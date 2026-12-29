@@ -1,0 +1,75 @@
+name: API Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  happy-path:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the repo files
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Newman
+        run: npm install -g newman newman-reporter-htmlextra
+
+      - name: Run happy path tests
+        run: |
+          newman run restful-booker.postman_collection.json \
+            --folder "Health" --folder "Auth" --folder "Bookings(CRUD)" \
+            -r cli,htmlextra,junit \
+            --reporter-htmlextra-export reports/happy-path.html \
+            --reporter-junit-export reports/happy-path.xml
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: happy-path-reports
+          path: reports/
+
+  known-bugs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the repo files
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Newman
+        run: npm install -g newman newman-reporter-htmlextra
+
+      - name: Run negative tests (failures are known bugs)
+        continue-on-error: true
+        run: |
+          newman run restful-booker.postman_collection.json \
+            --folder "Auth" --folder "Negative tests" \
+            -r cli,htmlextra,junit \
+            --reporter-htmlextra-export reports/negative-tests.html \
+            --reporter-junit-export reports/negative-tests.xml
+
+      - name: Run data-driven tests (failures are known bugs)
+        continue-on-error: true
+        run: |
+          newman run restful-booker.postman_collection.json \
+            --folder "Data-driven" -d booking-data.json \
+            -r cli,htmlextra,junit \
+            --reporter-htmlextra-export reports/data-driven.html \
+            --reporter-junit-export reports/data-driven.xml
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: known-bugs-reports
+          path: reports/
